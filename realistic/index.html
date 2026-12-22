@@ -278,7 +278,6 @@ body{margin:0;background:var(--background);color:var(--foreground);font:400 16px
 .kh-hero .kh-compact .kh-row{height:37px}
 .kh-compact .kh-bar{padding-block:7px}
 .kh-compact .kh-ico{width:23px;height:23px}
-.kh-compact .kh-row.mine::after{bottom:3px}
 
 /* the phone: a real device */
 .kh-hero .kh-body{padding:.5em;border-radius:3.45em;background:linear-gradient(135deg,#6d7174,#2a2d2f 18%,#1a1c1d 50%,#2b2e30 82%,#73777a);box-shadow:inset 0 0 0 .07em #8a8e91,inset 0 0 0 .16em #111,0 2.2em 3.4em -1.4em light-dark(rgba(40,32,22,.55),rgba(0,0,0,.9)),0 .3em .8em -.3em rgba(0,0,0,.4)}
@@ -360,9 +359,9 @@ body{margin:0;background:var(--background);color:var(--foreground);font:400 16px
 .kh-hero[data-signal=off] #khState>span{font-size:0}
 .kh-hero[data-signal=off] #khState>span::after{content:"Waiting to sync";font-size:12.500px}
 /* Salim's job: a loading line across the whole row while it is open */
-.kh-row.mine::before,.kh-row.mine::after{content:"";position:absolute;left:16px;bottom:0;height:2px;border-radius:2px;transition:width .9s var(--ease-out),opacity .4s}
-.kh-row.mine::before{right:14px;background:var(--border);opacity:0}
-.kh-row.mine::after{--p:0;width:calc((100% - 30px)*var(--p));opacity:0;background:linear-gradient(90deg,var(--primary) 0 35%,light-dark(#7fe0bb,#8af0c6) 50%,var(--primary) 65% 100%) 0 0/300% 100%;animation:kh-load 1.6s linear infinite}
+.kh-row.mine::before,.kh-row.mine::after{content:"";position:absolute;z-index:1;left:0;bottom:-1px;height:2px;border-radius:0 2px 2px 0;transition:width .9s var(--ease-out),opacity .4s}
+.kh-row.mine::before{right:0;background:var(--border-strong);opacity:0}
+.kh-row.mine::after{--p:0;width:calc(100% * var(--p));opacity:0;background:linear-gradient(90deg,var(--primary) 0 35%,light-dark(#7fe0bb,#8af0c6) 50%,var(--primary) 65% 100%) 0 0/300% 100%;animation:kh-load 1.6s linear infinite}
 @keyframes kh-load{from{background-position:100% 0}to{background-position:0 0}}
 .kh-hero:not([data-step="0"]) .kh-row.mine::before,.kh-hero:not([data-step="0"]) .kh-row.mine::after{opacity:1}
 .kh-hero[data-step="1"] .kh-row.mine::after{--p:.25}.kh-hero[data-step="2"] .kh-row.mine::after{--p:.5}.kh-hero[data-step="3"] .kh-row.mine::after{--p:.75}
