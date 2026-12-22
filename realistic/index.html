@@ -274,6 +274,11 @@ body{margin:0;background:var(--background);color:var(--foreground);font:400 16px
 .kh-hero[data-step="1"] .kh-row.mine::after{width:16%}.kh-hero[data-step="2"] .kh-row.mine::after{width:34%}.kh-hero[data-step="3"] .kh-row.mine::after{width:52%}
 .kh-hero[data-step="4"] .kh-row.mine::after{width:61%}.kh-hero[data-out=sent] .kh-row.mine::after{width:61%;opacity:0}
 .kh-track{display:none}
+.kh-compact .kh-cols,.kh-compact .kh-jc small{display:none}
+.kh-hero .kh-compact .kh-row{height:37px}
+.kh-compact .kh-bar{padding-block:7px}
+.kh-compact .kh-ico{width:23px;height:23px}
+.kh-compact .kh-row.mine::after{bottom:3px}
 
 /* the phone: a real device */
 .kh-hero .kh-body{padding:.5em;border-radius:3.45em;background:linear-gradient(135deg,#6d7174,#2a2d2f 18%,#1a1c1d 50%,#2b2e30 82%,#73777a);box-shadow:inset 0 0 0 .07em #8a8e91,inset 0 0 0 .16em #111,0 2.2em 3.4em -1.4em light-dark(rgba(40,32,22,.55),rgba(0,0,0,.9)),0 .3em .8em -.3em rgba(0,0,0,.4)}
@@ -637,6 +642,30 @@ function initKhallisHero(root){
   more.innerHTML='<use href="#khAll"/>'; $('.kh-wrap').append(more);
   function split(){pano.setAttribute('viewBox',small.matches?'648 386 420 450':'0 0 1478 836');layout()}
   small.addEventListener('change',split); split();
+
+  /* Never let the copy or the office panel cover a worker. First try the compact panel,
+     then let the hero grow taller; the scene stays pinned to the bottom. */
+  const view=$('.kh-view'), office=$('.kh-office');
+  function clash(el){
+    const r=el.getBoundingClientRect(); let top=Infinity;
+    root.querySelectorAll('#khPano .kh-bub').forEach(q=>{const b=q.getBoundingClientRect();if(b.width&&b.right>r.left-8&&b.left<r.right+8)top=Math.min(top,b.top)});
+    return r.bottom+14-top;
+  }
+  let fitting=false;
+  function fit(){
+    if(fitting)return; fitting=true;
+    view.style.removeProperty('height');view.style.removeProperty('--VH');office.classList.remove('kh-compact');
+    if(!small.matches)for(let k=0;k<6;k++){
+      const d=Math.max(clash(office),clash($('.kh-copy')));
+      if(d<=0)break;
+      if(!office.classList.contains('kh-compact')&&clash(office)>0){office.classList.add('kh-compact');continue}
+      const h=Math.ceil(view.getBoundingClientRect().height+d);
+      view.style.height=h+'px';view.style.setProperty('--VH',h+'px');
+    }
+    layout(); fitting=false;
+  }
+  let fitT; addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(fit,120)});
+  small.addEventListener('change',fit); document.fonts?.ready.then(fit); fit();
 
   const io=new IntersectionObserver(([x])=>{const v=x.isIntersecting;if(v!==seen){seen=v;render()}},{threshold:.05}); io.observe(root);
   const ro=new ResizeObserver(layout); ro.observe(root);
